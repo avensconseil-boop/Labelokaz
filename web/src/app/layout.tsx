@@ -10,9 +10,16 @@ export const metadata: Metadata = { title: `${APP_NAME} – Voitures d'occasion`
 
 async function UserMenu() {
   const user = await getCurrentUser();
-  if (!user) return <Link href="/connexion" className="font-medium">Se connecter</Link>;
+  if (!user)
+    return (
+      <div className="flex items-center gap-4 text-sm">
+        <Link href="/tarifs">Professionnels</Link>
+        <Link href="/connexion" className="font-medium">Se connecter</Link>
+      </div>
+    );
   return (
     <div className="flex items-center gap-4 text-sm">
+      {user.isPro && <Link href="/pro" className="font-semibold text-sky-700">Espace Pro</Link>}
       <Link href="/favoris">♡ Favoris</Link>
       <Link href="/alertes">🔔 Alertes</Link>
       <Link href="/messages">✉ Messages</Link>

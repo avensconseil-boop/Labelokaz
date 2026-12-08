@@ -16,7 +16,13 @@ async function main() {
   const passwordHash = await bcrypt.hash("password123", 10);
   const users = await Promise.all([
     prisma.user.create({ data: { email: "demo@example.com", name: "Demo", passwordHash } }),
-    prisma.user.create({ data: { email: "garage@example.com", name: "Garage du Centre", isPro: true, passwordHash } }),
+    prisma.user.create({
+      data: {
+        email: "garage@example.com", name: "Marc", isPro: true, passwordHash,
+        subscriptionStatus: "trialing", currentPeriodEnd: new Date(Date.now() + 45 * 86400000),
+        company: { create: { name: "Garage du Centre", siret: "73282932000074", address: "12 rue de la Gare", zipcode: "69003", city: "Lyon", phone: "04 72 00 00 00" } },
+      },
+    }),
     prisma.user.create({ data: { email: "julie@example.com", name: "Julie", passwordHash } }),
   ]);
   const brands = Object.keys(BRANDS);

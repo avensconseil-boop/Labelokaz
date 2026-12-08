@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidSiret } from "./plans";
 import { FUELS, GEARBOXES, VEHICLE_TYPES, CRITAIR } from "./constants";
 
 const vals = <T extends readonly { value: string }[]>(l: T) => l.map((x) => x.value) as [string, ...string[]];
@@ -27,13 +28,21 @@ export const listingSchema = z.object({
   images: z.array(z.string()).max(10).default([]),
 });
 
-export const registerSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8, "8 caractères minimum"),
-  name: z.string().trim().min(2),
-  phone: z.string().optional(),
-  isPro: z.boolean().optional(),
+export const companySchema = z.object({
+  name: z.string().trim().min(2, "Raison sociale requise"),
+  siret: z.string().transform((v) => v.replace(/\s/g, "")).refine(isValidSiret, "SIRET invalide"),
+  address: z.string().trim().min(3),
+  zipcode: z.string().regex(/^\d{5}$/, "Code postal invalide"),
+  city: z.string().trim().min(1),
+  phone: z.string().trim().min(10, "Téléphone requis"),
+  website: z.string().trim().url().optional().or(z.literal("").transform(() => undefined)),
 });
+
+const base = { email: z.string().email(), password: z.string().min(8, "8 caractères minimum"), name: z.string().trim().min(2), phone: z.string().optional() };
+export const registerSchema = z.discriminatedUnion("accountType", [
+  z.object({ ...base, accountType: z.literal("particulier") }),
+  z.object({ ...base, accountType: z.literal("pro"), company: companySchema }),
+]);
 
 export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
 

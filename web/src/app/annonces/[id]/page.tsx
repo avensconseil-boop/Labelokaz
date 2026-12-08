@@ -8,16 +8,25 @@ import { FUELS, GEARBOXES, VEHICLE_TYPES, labelOf } from "@/lib/constants";
 import { CarImage } from "@/components/ListingCard";
 import FavoriteButton from "@/components/FavoriteButton";
 import ContactSeller from "@/components/ContactSeller";
+import { proIsActive } from "@/lib/plans";
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const l = await prisma.listing.update({
-    where: { id },
-    data: { views: { increment: 1 } },
-    include: { seller: { select: { id: true, name: true, isPro: true, createdAt: true, _count: { select: { listings: true } } } } },
-  }).catch(() => null);
-  if (!l) notFound();
   const userId = await getUserId();
+  const l = await prisma.listing.findUnique({
+    where: { id },
+    include: {
+      seller: {
+        select: {
+          id: true, name: true, isPro: true, createdAt: true, subscriptionStatus: true, currentPeriodEnd: true,
+          company: { select: { name: true, city: true, phone: true, website: true } }, _count: { select: { listings: true } },
+        },
+      },
+    },
+  });
+  // Annonce d'un pro sans abonnement actif : invisible (sauf pour le vendeur)
+  if (!l || (l.sellerId !== userId && l.seller.isPro && !proIsActive(l.seller))) notFound();
+  if (l.sellerId !== userId) await prisma.listing.update({ where: { id }, data: { views: { increment: 1 } } });
   const isFav = userId ? !!(await prisma.favorite.findUnique({ where: { userId_listingId: { userId, listingId: id } } })) : false;
   const similar = await prisma.listing.findMany({
     where: { brand: l.brand, model: l.model, status: "active", id: { not: l.id } },
@@ -70,7 +79,13 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       </article>
       <aside className="space-y-4">
         <div className="sticky top-20 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-          <p className="font-semibold">{l.seller.name} {l.seller.isPro && <span className="ml-1 rounded bg-slate-800 px-1.5 py-0.5 text-xs text-white">Pro</span>}</p>
+          <p className="font-semibold">{l.seller.company?.name ?? l.seller.name} {l.seller.isPro && <span className="ml-1 rounded bg-slate-800 px-1.5 py-0.5 text-xs text-white">Pro</span>}</p>
+          {l.seller.company && (
+            <p className="text-sm text-slate-600">
+              {l.seller.company.city} · {l.seller.company.phone}
+              {l.seller.company.website && <> · <a href={l.seller.company.website} className="text-sky-700" target="_blank" rel="noopener noreferrer">Site web</a></>}
+            </p>
+          )}
           <p className="text-xs text-slate-500">{l.seller._count.listings} annonce(s) · membre depuis {l.seller.createdAt.getFullYear()}</p>
           {userId === l.sellerId
             ? <Link href={`/annonces/${l.id}/modifier`} className="block rounded-lg border py-2 text-center">Modifier mon annonce</Link>

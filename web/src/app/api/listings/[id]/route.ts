@@ -3,18 +3,27 @@ import { getUserId } from "@/lib/auth";
 import { listingSchema, departmentOf } from "@/lib/validation";
 import { error, handle, json, unauthorized } from "@/lib/http";
 import { z } from "zod";
+import { canPublish } from "@/lib/publishing";
+import { proIsActive } from "@/lib/plans";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export const GET = (_req: Request, { params }: Ctx) =>
+export const GET = (req: Request, { params }: Ctx) =>
   handle(async () => {
     const { id } = await params;
-    const listing = await prisma.listing.update({
+    const userId = await getUserId(req);
+    const listing = await prisma.listing.findUnique({
       where: { id },
-      data: { views: { increment: 1 } },
-      include: { seller: { select: { id: true, name: true, isPro: true, createdAt: true } } },
-    }).catch(() => null);
-    return listing ? json(listing) : error("Annonce introuvable", 404);
+      include: {
+        seller: {
+          select: { id: true, name: true, isPro: true, createdAt: true, subscriptionStatus: true, currentPeriodEnd: true, company: { select: { name: true, city: true, phone: true, website: true } } },
+        },
+      },
+    });
+    if (!listing || (listing.sellerId !== userId && listing.seller.isPro && !proIsActive(listing.seller))) return error("Annonce introuvable", 404);
+    if (listing.sellerId !== userId) await prisma.listing.update({ where: { id }, data: { views: { increment: 1 } } });
+    const { id: sid, name, isPro, createdAt, company } = listing.seller;
+    return json({ ...listing, seller: { id: sid, name, isPro, createdAt, company } });
   });
 
 async function owned(req: Request, id: string) {
@@ -34,6 +43,13 @@ export const PATCH = (req: Request, { params }: Ctx) =>
     const { res } = await owned(req, id);
     if (res) return res;
     const data = patchSchema.parse(await req.json());
+    if (data.status === "active") {
+      const current = await prisma.listing.findUnique({ where: { id }, select: { status: true } });
+      if (current?.status !== "active") {
+        const denied = await canPublish((await getUserId(req))!, id);
+        if (denied) return error(denied.message, denied.status);
+      }
+    }
     const listing = await prisma.listing.update({
       where: { id },
       data: { ...data, ...(data.zipcode && { department: departmentOf(data.zipcode) }) },

@@ -15,6 +15,13 @@ model User {
   phone        String?
   isPro        Boolean   @default(false)
   createdAt    DateTime  @default(now())
+  company      Company?
+  // Abonnement Pro (Stripe)
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?   @unique
+  subscriptionStatus   String    @default("none") // none, active, trialing, past_due, canceled, unpaid, incomplete
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
   listings     Listing[]
   favorites    Favorite[]
   alerts       Alert[]
@@ -108,4 +115,19 @@ model Message {
   body           String
   readAt         DateTime?
   createdAt      DateTime     @default(now())
+}
+
+// Fiche entreprise des comptes Pro (garages, concessions…)
+model Company {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  siret     String   @unique
+  address   String
+  zipcode   String
+  city      String
+  phone     String
+  website   String?
+  createdAt DateTime @default(now())
 }

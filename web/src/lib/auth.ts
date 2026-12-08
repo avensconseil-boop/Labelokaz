@@ -44,7 +44,10 @@ export async function getCurrentUser(req?: Request) {
   if (!id) return null;
   return prisma.user.findUnique({
     where: { id },
-    select: { id: true, email: true, name: true, phone: true, isPro: true },
+    select: {
+      id: true, email: true, name: true, phone: true, isPro: true,
+      subscriptionStatus: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, company: true,
+    },
   });
 }
 

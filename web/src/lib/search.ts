@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./db";
+import { visibleSellerWhere } from "./plans";
 
 const int = z.coerce.number().int().nonnegative().optional();
 const list = z
@@ -64,7 +65,10 @@ export function buildWhere(f: Filters, since?: Date): Prisma.ListingWhereInput {
     ...(f.vehicleType?.length && { vehicleType: { in: f.vehicleType } }),
     ...(f.critair?.length && { critair: { in: f.critair } }),
     ...(f.department && { department: f.department }),
-    ...(f.sellerType && { seller: { isPro: f.sellerType === "pro" } }),
+    // Annonces des pros sans abonnement actif masquées
+    seller: f.sellerType === "particulier" ? { isPro: false }
+      : f.sellerType === "pro" ? visibleSellerWhere.OR[1]
+      : visibleSellerWhere,
   };
 }
 
