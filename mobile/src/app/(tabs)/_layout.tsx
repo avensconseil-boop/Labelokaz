@@ -10,7 +10,7 @@ export default function TabsLayout() {
     <Tabs screenOptions={{ tabBarActiveTintColor: C.primary, headerTintColor: C.text }}>
       <Tabs.Screen name="index" options={{ title: 'Rechercher', headerTitle: APP_NAME, tabBarIcon: icon('🔍') }} />
       <Tabs.Screen name="favoris" options={{ title: 'Favoris', tabBarIcon: icon('♡') }} />
-      <Tabs.Screen name="deposer" options={{ title: 'Publier', headerTitle: 'Déposer une annonce', tabBarIcon: icon('＋') }} />
+      <Tabs.Screen name="vendre" options={{ title: 'Vendre', headerTitle: 'Vendre ma voiture', tabBarIcon: icon('＋') }} />
       <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: icon('✉') }} />
       <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icon('👤') }} />
     </Tabs>

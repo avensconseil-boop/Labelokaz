@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="sticky top-0 z-10 border-b bg-white">
           <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
             <Link href="/" className="text-xl font-extrabold text-sky-700">{APP_NAME}</Link>
-            <Link href="/deposer" className="rounded-lg bg-sky-700 px-3 py-1.5 text-sm font-semibold text-white">+ Déposer une annonce</Link>
+            <Link href="/vendre" className="rounded-lg bg-sky-700 px-3 py-1.5 text-sm font-semibold text-white">+ Vendre ma voiture</Link>
             <div className="ml-auto"><Suspense fallback={null}><UserMenu /></Suspense></div>
           </div>
         </header>

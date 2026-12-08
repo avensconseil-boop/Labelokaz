@@ -65,7 +65,7 @@ export default function ListingScreen() {
           <View style={{ marginTop: 10 }}><Button title={fav ? '♥ Sauvegardée' : '♡ Sauvegarder'} variant="outline" onPress={toggleFav} /></View>
         </View>
         <View style={s.card}>
-          <Text style={s.h2}>Critères</Text>
+          <Text style={s.h2}>Caractéristiques</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
             {specs.filter(([, v]) => v != null && v !== '').map(([k, v]) => (
               <View key={k} style={{ width: '50%', marginBottom: 8 }}>

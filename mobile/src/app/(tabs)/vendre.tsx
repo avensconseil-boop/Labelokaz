@@ -1,6 +1,6 @@
 import RequireAuth from '@/components/RequireAuth';
 import ListingForm from '@/components/ListingForm';
 
-export default function Deposer() {
+export default function Vendre() {
   return <RequireAuth><ListingForm /></RequireAuth>;
 }

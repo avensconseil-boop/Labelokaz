@@ -55,7 +55,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
       </section>
 
       <section className="flex flex-wrap gap-2">
-        {active && <Link href="/deposer" className="rounded-lg bg-sky-700 px-4 py-2 font-semibold text-white">+ Déposer une annonce</Link>}
+        {active && <Link href="/vendre" className="rounded-lg bg-sky-700 px-4 py-2 font-semibold text-white">+ Vendre ma voiture</Link>}
         <Link href="/mes-annonces" className="rounded-lg border bg-white px-4 py-2">Gérer mes annonces</Link>
         <Link href="/messages" className="rounded-lg border bg-white px-4 py-2">Messages</Link>
       </section>

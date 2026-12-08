@@ -24,7 +24,7 @@ async function Guard() {
 export default function Page() {
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-2xl font-bold">Déposer une annonce</h1>
+      <h1 className="mb-4 text-2xl font-bold">Vendre ma voiture</h1>
       <Suspense><Guard /></Suspense>
     </div>
   );

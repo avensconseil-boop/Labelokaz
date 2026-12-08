@@ -13,7 +13,7 @@ async function List() {
     where: { sellerId: userId }, orderBy: { createdAt: "desc" },
     select: { id: true, title: true, price: true, status: true, views: true, _count: { select: { favorites: true, conversations: true } } },
   });
-  if (!items.length) return <p className="text-slate-500">Vous n&apos;avez pas encore d&apos;annonce. <Link href="/deposer" className="text-sky-700">Déposer une annonce</Link></p>;
+  if (!items.length) return <p className="text-slate-500">Vous n&apos;avez pas encore d&apos;annonce. <Link href="/vendre" className="text-sky-700">Vendre ma voiture</Link></p>;
   return (
     <ul className="space-y-3">
       {items.map((l) => (

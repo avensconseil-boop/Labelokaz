@@ -57,7 +57,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           <div className="mt-3"><FavoriteButton listingId={l.id} initial={isFav} /></div>
         </div>
         <div className="rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="mb-3 text-lg font-semibold">Critères</h2>
+          <h2 className="mb-3 text-lg font-semibold">Caractéristiques</h2>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
             {specs.filter(([, v]) => v != null && v !== "").map(([k, v]) => (
               <div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>

@@ -1,6 +1,6 @@
 # Labelokaz
 
-Plateforme d'annonces de voitures d'occasion (fonctionnalités inspirées de la section auto d'un site de petites annonces) : vos propres annonces, pas de récupération de données tierces.
+Plateforme d'achat et de vente de voitures d'occasion entre particuliers et professionnels.
 
 | Dossier   | Contenu |
 |-----------|---------|
