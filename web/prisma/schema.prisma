@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  phone        String?
+  isPro        Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  listings     Listing[]
+  favorites    Favorite[]
+  alerts       Alert[]
+  buyerConvs   Conversation[] @relation("buyer")
+  messages     Message[]
+}
+
+model Listing {
+  id            String   @id @default(cuid())
+  sellerId      String
+  seller        User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  title         String
+  description   String
+  price         Int // euros
+  brand         String
+  model         String
+  year          Int
+  mileage       Int // km
+  fuel          String // essence, diesel, hybride, electrique, gpl, autre
+  gearbox       String // manuelle, automatique
+  vehicleType   String // citadine, berline, break, suv, coupe, cabriolet, monospace, utilitaire
+  color         String?
+  doors         Int?
+  seats         Int?
+  powerDin      Int? // ch
+  fiscalPower   Int? // CV
+  critair       String?
+  firstRegistration DateTime?
+  city          String
+  zipcode       String
+  department    String
+  lat           Float?
+  lng           Float?
+  images        String[]
+  status        String   @default("active") // active, sold, archived
+  views         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  favorites     Favorite[]
+  conversations Conversation[]
+
+  @@index([brand, model])
+  @@index([price])
+  @@index([year])
+  @@index([mileage])
+  @@index([department])
+  @@index([status, createdAt])
+}
+
+model Favorite {
+  userId    String
+  listingId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, listingId])
+}
+
+// Recherche sauvegardée + alerte
+model Alert {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  filters      Json
+  emailEnabled Boolean  @default(true)
+  lastCheckedAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  listingId String
+  listing   Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyerId   String
+  buyer     User      @relation("buyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@unique([listingId, buyerId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+}
