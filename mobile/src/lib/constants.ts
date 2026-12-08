@@ -1,4 +1,4 @@
-export const APP_NAME = "Ezy-d Auto";
+export const APP_NAME = "Labelokaz";
 
 export const FUELS = [
   { value: "essence", label: "Essence" },
